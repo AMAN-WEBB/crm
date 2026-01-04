@@ -1,501 +1,183 @@
-import React, { useState, useEffect } from 'react';
-import { User, Lock, LogOut, Users, TrendingUp, DollarSign, AlertCircle, RefreshCw } from 'lucide-react';
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Gym CRM</title>
+  <!-- React & ReactDOM -->
+  <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+  <!-- Lucide React Icons -->
+  <script src="https://unpkg.com/lucide-react/dist/lucide-react.umd.js"></script>
+  <!-- Tailwind CDN for styles -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body { margin: 0; }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
 
-const GymCRM = () => {
-  const [isLoggedIn, setIsLoggedIn] = useState(false);
-  const [username, setUsername] = useState('');
-  const [password, setPassword] = useState('');
-  const [error, setError] = useState('');
-  const [clients, setClients] = useState([]);
-  const [expiringClients, setExpiringClients] = useState([]);
-  const [loading, setLoading] = useState(false);
-  const [apiUrl, setApiUrl] = useState('');
-  const [showApiSetup, setShowApiSetup] = useState(false);
+  <script>
+    const { useState } = React;
+    const { User, Lock, LogOut, Users, TrendingUp, DollarSign, AlertCircle } = LucideReact;
 
-  // Calculate stats from clients data
-  const stats = {
-    totalClients: clients.length,
-    activeSubscriptions: clients.filter(c => c.subscriptionStatus === 'Active').length,
-    balanceDue: clients.reduce((sum, c) => sum + (parseFloat(c.balanceDue) || 0), 0),
-    expiringSoon: expiringClients.length
-  };
+    function GymCRM() {
+      const [isLoggedIn, setIsLoggedIn] = useState(false);
+      const [username, setUsername] = useState('');
+      const [password, setPassword] = useState('');
+      const [error, setError] = useState('');
 
-  const calculateDaysLeft = (expiryDate) => {
-    const today = new Date();
-    const expiry = new Date(expiryDate);
-    const diffTime = expiry - today;
-    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
-    return diffDays;
-  };
+      const expiringClients = [
+        { id: 1, name: 'John Doe', mobile: '+91 98765 43210', expiryDate: '2026-01-10', daysLeft: 5 },
+        { id: 2, name: 'Sarah Smith', mobile: '+91 98765 43211', expiryDate: '2026-01-08', daysLeft: 3 },
+        { id: 3, name: 'Mike Johnson', mobile: '+91 98765 43212', expiryDate: '2026-01-12', daysLeft: 7 },
+      ];
 
-  const fetchClients = async () => {
-    if (!apiUrl) {
-      setShowApiSetup(true);
-      return;
-    }
+      const handleLogin = () => {
+        if (username === 'admin' && password === 'admin123') {
+          setIsLoggedIn(true);
+          setError('');
+        } else {
+          setError('Invalid credentials');
+        }
+      };
 
-    setLoading(true);
-    try {
-      const response = await fetch(`${apiUrl}?action=getClients`);
-      const data = await response.json();
-      
-      if (data.success) {
-        setClients(data.clients);
-        
-        // Filter expiring clients (within 7 days)
-        const expiring = data.clients.filter(client => {
-          const daysLeft = calculateDaysLeft(client.subscriptionExpiry);
-          return daysLeft >= 0 && daysLeft <= 7 && client.subscriptionStatus === 'Active';
-        }).map(client => ({
-          ...client,
-          daysLeft: calculateDaysLeft(client.subscriptionExpiry)
-        }));
-        
-        setExpiringClients(expiring);
-      } else {
-        setError('Failed to fetch clients: ' + data.message);
+      const handleKeyPress = (e) => {
+        if (e.key === 'Enter') handleLogin();
+      };
+
+      const handleLogout = () => {
+        setIsLoggedIn(false);
+        setUsername('');
+        setPassword('');
+      };
+
+      // JSX equivalent using React.createElement
+      if (!isLoggedIn) {
+        return React.createElement('div', { className: 'min-h-screen flex items-center justify-center p-4', style: { backgroundColor: '#1a1a1a' } },
+          React.createElement('div', { className: 'w-full max-w-md' },
+            React.createElement('div', { className: 'text-center mb-8' },
+              React.createElement('h1', { className: 'text-4xl font-bold mb-2', style: { color: '#e0e0e0' } }, 'GYM CRM'),
+              React.createElement('p', { className: 'text-gray-400' }, 'Admin Login')
+            ),
+            React.createElement('div', { className: 'rounded-lg p-8 shadow-2xl', style: { backgroundColor: '#242424' } },
+              React.createElement('div', { className: 'space-y-6' },
+                React.createElement('div', null,
+                  React.createElement('label', { className: 'block text-sm font-medium mb-2', style: { color: '#e0e0e0' } }, 'Username'),
+                  React.createElement('div', { className: 'relative' },
+                    React.createElement(User, { className: 'absolute left-3 top-3 text-gray-400', size: 20 }),
+                    React.createElement('input', {
+                      type: 'text',
+                      value: username,
+                      onChange: e => setUsername(e.target.value),
+                      onKeyPress: handleKeyPress,
+                      className: 'w-full pl-10 pr-4 py-3 rounded-lg border focus:outline-none focus:ring-2',
+                      style: { backgroundColor: '#1a1a1a', borderColor: '#333', color: '#e0e0e0' },
+                      placeholder: 'Enter username'
+                    })
+                  )
+                ),
+                React.createElement('div', null,
+                  React.createElement('label', { className: 'block text-sm font-medium mb-2', style: { color: '#e0e0e0' } }, 'Password'),
+                  React.createElement('div', { className: 'relative' },
+                    React.createElement(Lock, { className: 'absolute left-3 top-3 text-gray-400', size: 20 }),
+                    React.createElement('input', {
+                      type: 'password',
+                      value: password,
+                      onChange: e => setPassword(e.target.value),
+                      onKeyPress: handleKeyPress,
+                      className: 'w-full pl-10 pr-4 py-3 rounded-lg border focus:outline-none focus:ring-2',
+                      style: { backgroundColor: '#1a1a1a', borderColor: '#333', color: '#e0e0e0' },
+                      placeholder: 'Enter password'
+                    })
+                  )
+                ),
+                error && React.createElement('div', { className: 'p-3 rounded-lg', style: { backgroundColor: '#4a1a1a' } },
+                  React.createElement('p', { className: 'text-red-400 text-sm' }, error)
+                ),
+                React.createElement('button', {
+                  onClick: handleLogin,
+                  className: 'w-full py-3 rounded-lg font-medium transition-all duration-200',
+                  style: { backgroundColor: '#14b8a6', color: '#fff' },
+                  onMouseEnter: e => e.target.style.backgroundColor = '#0d9488',
+                  onMouseLeave: e => e.target.style.backgroundColor = '#14b8a6'
+                }, 'Login'),
+                React.createElement('p', { className: 'text-xs text-center text-gray-500 mt-4' }, 'Demo: admin / admin123')
+              )
+            )
+          )
+        );
       }
-    } catch (err) {
-      setError('Error connecting to Google Sheets: ' + err.message);
-    } finally {
-      setLoading(false);
+
+      // Dashboard simplified version (main)
+      return React.createElement('div', { className: 'min-h-screen', style: { backgroundColor: '#1a1a1a', color: '#e0e0e0' } },
+        React.createElement('header', { className: 'border-b', style: { backgroundColor: '#242424', borderColor: '#333' } },
+          React.createElement('div', { className: 'max-w-7xl mx-auto px-4 py-4 flex justify-between items-center' },
+            React.createElement('h1', { className: 'text-2xl font-bold' }, 'GYM CRM Dashboard'),
+            React.createElement('button', {
+              onClick: handleLogout,
+              className: 'flex items-center gap-2 px-4 py-2 rounded-lg transition-all',
+              style: { backgroundColor: '#333' },
+              onMouseEnter: e => e.target.style.backgroundColor = '#444',
+              onMouseLeave: e => e.target.style.backgroundColor = '#333'
+            },
+              React.createElement(LogOut, { size: 18 }),
+              ' Logout'
+            )
+          )
+        ),
+        React.createElement('main', { className: 'max-w-7xl mx-auto px-4 py-8' },
+          React.createElement('div', { className: 'grid grid-cols-1 md:grid-cols-4 gap-6 mb-8' },
+            React.createElement('div', { className: 'rounded-lg p-6 shadow-lg', style: { backgroundColor: '#242424' } },
+              React.createElement('div', { className: 'flex items-center justify-between' },
+                React.createElement('div', null,
+                  React.createElement('p', { className: 'text-gray-400 text-sm mb-1' }, 'Total Clients'),
+                  React.createElement('p', { className: 'text-3xl font-bold' }, '45')
+                ),
+                React.createElement('div', { className: 'p-3 rounded-lg', style: { backgroundColor: '#14b8a6' } },
+                  React.createElement(Users, { size: 24 })
+                )
+              )
+            ),
+            React.createElement('div', { className: 'rounded-lg p-6 shadow-lg', style: { backgroundColor: '#242424' } },
+              React.createElement('div', { className: 'flex items-center justify-between' },
+                React.createElement('div', null,
+                  React.createElement('p', { className: 'text-gray-400 text-sm mb-1' }, 'Active Subscriptions'),
+                  React.createElement('p', { className: 'text-3xl font-bold' }, '38')
+                ),
+                React.createElement('div', { className: 'p-3 rounded-lg', style: { backgroundColor: '#f59e0b' } },
+                  React.createElement(TrendingUp, { size: 24 })
+                )
+              )
+            ),
+            React.createElement('div', { className: 'rounded-lg p-6 shadow-lg', style: { backgroundColor: '#242424' } },
+              React.createElement('div', { className: 'flex items-center justify-between' },
+                React.createElement('div', null,
+                  React.createElement('p', { className: 'text-gray-400 text-sm mb-1' }, 'Balance Due'),
+                  React.createElement('p', { className: 'text-3xl font-bold' }, '₹45,000')
+                ),
+                React.createElement('div', { className: 'p-3 rounded-lg', style: { backgroundColor: '#ef4444' } },
+                  React.createElement(DollarSign, { size: 24 })
+                )
+              )
+            ),
+            React.createElement('div', { className: 'rounded-lg p-6 shadow-lg', style: { backgroundColor: '#242424' } },
+              React.createElement('div', { className: 'flex items-center justify-between' },
+                React.createElement('div', null,
+                  React.createElement('p', { className: 'text-gray-400 text-sm mb-1' }, 'Expiring Soon'),
+                  React.createElement('p', { className: 'text-3xl font-bold text-orange-400' }, '3')
+                ),
+                React.createElement('div', { className: 'p-3 rounded-lg', style: { backgroundColor: '#f97316' } },
+                  React.createElement(AlertCircle, { size: 24 })
+                )
+              )
+            )
+          )
+        )
+      );
     }
-  };
 
-  useEffect(() => {
-    if (isLoggedIn && apiUrl) {
-      fetchClients();
-    }
-  }, [isLoggedIn, apiUrl]);
-
-  const handleLogin = () => {
-    if (username === 'admin' && password === 'admin123') {
-      setIsLoggedIn(true);
-      setError('');
-    } else {
-      setError('Invalid credentials');
-    }
-  };
-
-  const handleKeyPress = (e) => {
-    if (e.key === 'Enter') {
-      handleLogin();
-    }
-  };
-
-  const handleLogout = () => {
-    setIsLoggedIn(false);
-    setUsername('');
-    setPassword('');
-  };
-
-  const saveApiUrl = () => {
-    if (apiUrl.trim()) {
-      setShowApiSetup(false);
-      fetchClients();
-    }
-  };
-
-  // API Setup Modal
-  if (showApiSetup) {
-    return (
-      <div className="min-h-screen flex items-center justify-center p-4" style={{ backgroundColor: '#1a1a1a' }}>
-        <div className="w-full max-w-2xl">
-          <div className="rounded-lg p-8 shadow-2xl" style={{ backgroundColor: '#242424' }}>
-            <h2 className="text-2xl font-bold mb-4" style={{ color: '#e0e0e0' }}>
-              Google Sheets API Setup
-            </h2>
-            
-            <div className="space-y-4 mb-6" style={{ color: '#e0e0e0' }}>
-              <p>Follow these steps to connect your Google Sheet:</p>
-              
-              <div className="p-4 rounded-lg" style={{ backgroundColor: '#1a1a1a' }}>
-                <h3 className="font-bold mb-2">Step 1: Create Google Sheet</h3>
-                <p className="text-sm text-gray-400">Create a new Google Sheet with a tab named "Clients"</p>
-              </div>
-              
-              <div className="p-4 rounded-lg" style={{ backgroundColor: '#1a1a1a' }}>
-                <h3 className="font-bold mb-2">Step 2: Add Headers</h3>
-                <p className="text-sm text-gray-400 mb-2">Add these headers in Row 1:</p>
-                <code className="text-xs bg-gray-900 p-2 rounded block">
-                  Name | Mobile | Photo | JoinDate | SubscriptionStatus | BalanceDue | SubscriptionExpiry
-                </code>
-              </div>
-              
-              <div className="p-4 rounded-lg" style={{ backgroundColor: '#1a1a1a' }}>
-                <h3 className="font-bold mb-2">Step 3: Create Apps Script</h3>
-                <p className="text-sm text-gray-400 mb-2">Go to Extensions → Apps Script and paste the code below:</p>
-                <div className="bg-gray-900 p-3 rounded text-xs overflow-x-auto">
-                  <pre style={{ color: '#14b8a6' }}>{`function doGet(e) {
-  const sheet = SpreadsheetApp.getActiveSpreadsheet()
-    .getSheetByName('Clients');
-  const action = e.parameter.action;
-  
-  if (action === 'getClients') {
-    return getClients(sheet);
-  }
-  
-  return ContentService.createTextOutput(
-    JSON.stringify({ success: false, message: 'Invalid action' })
-  ).setMimeType(ContentService.MimeType.JSON);
-}
-
-function getClients(sheet) {
-  const data = sheet.getDataRange().getValues();
-  const headers = data[0];
-  const clients = [];
-  
-  for (let i = 1; i < data.length; i++) {
-    const row = data[i];
-    const client = {};
-    headers.forEach((header, index) => {
-      client[header] = row[index];
-    });
-    clients.push(client);
-  }
-  
-  return ContentService.createTextOutput(
-    JSON.stringify({ success: true, clients: clients })
-  ).setMimeType(ContentService.MimeType.JSON);
-}`}</pre>
-                </div>
-              </div>
-              
-              <div className="p-4 rounded-lg" style={{ backgroundColor: '#1a1a1a' }}>
-                <h3 className="font-bold mb-2">Step 4: Deploy</h3>
-                <p className="text-sm text-gray-400">
-                  Click Deploy → New Deployment → Select "Web App" → 
-                  Execute as: "Me" → Who has access: "Anyone" → Deploy
-                </p>
-              </div>
-              
-              <div className="p-4 rounded-lg" style={{ backgroundColor: '#1a1a1a' }}>
-                <h3 className="font-bold mb-2">Step 5: Copy URL</h3>
-                <p className="text-sm text-gray-400">Copy the Web App URL and paste it below</p>
-              </div>
-            </div>
-
-            <div className="mb-4">
-              <label className="block text-sm font-medium mb-2" style={{ color: '#e0e0e0' }}>
-                Apps Script Web App URL
-              </label>
-              <input
-                type="text"
-                value={apiUrl}
-                onChange={(e) => setApiUrl(e.target.value)}
-                className="w-full px-4 py-3 rounded-lg border focus:outline-none focus:ring-2"
-                style={{ 
-                  backgroundColor: '#1a1a1a', 
-                  borderColor: '#333',
-                  color: '#e0e0e0'
-                }}
-                placeholder="https://script.google.com/macros/s/..."
-              />
-            </div>
-
-            <div className="flex gap-4">
-              <button
-                onClick={saveApiUrl}
-                className="flex-1 py-3 rounded-lg font-medium transition-all"
-                style={{ backgroundColor: '#14b8a6', color: '#fff' }}
-                onMouseEnter={(e) => e.target.style.backgroundColor = '#0d9488'}
-                onMouseLeave={(e) => e.target.style.backgroundColor = '#14b8a6'}
-              >
-                Save & Connect
-              </button>
-              <button
-                onClick={() => setShowApiSetup(false)}
-                className="px-6 py-3 rounded-lg font-medium transition-all"
-                style={{ backgroundColor: '#333', color: '#e0e0e0' }}
-                onMouseEnter={(e) => e.target.style.backgroundColor = '#444'}
-                onMouseLeave={(e) => e.target.style.backgroundColor = '#333'}
-              >
-                Cancel
-              </button>
-            </div>
-          </div>
-        </div>
-      </div>
-    );
-  }
-
-  // Login Page
-  if (!isLoggedIn) {
-    return (
-      <div className="min-h-screen flex items-center justify-center p-4" style={{ backgroundColor: '#1a1a1a' }}>
-        <div className="w-full max-w-md">
-          <div className="text-center mb-8">
-            <h1 className="text-4xl font-bold mb-2" style={{ color: '#e0e0e0' }}>
-              GYM CRM
-            </h1>
-            <p className="text-gray-400">Admin Login</p>
-          </div>
-
-          <div className="rounded-lg p-8 shadow-2xl" style={{ backgroundColor: '#242424' }}>
-            <div className="space-y-6">
-              <div>
-                <label className="block text-sm font-medium mb-2" style={{ color: '#e0e0e0' }}>
-                  Username
-                </label>
-                <div className="relative">
-                  <User className="absolute left-3 top-3 text-gray-400" size={20} />
-                  <input
-                    type="text"
-                    value={username}
-                    onChange={(e) => setUsername(e.target.value)}
-                    onKeyPress={handleKeyPress}
-                    className="w-full pl-10 pr-4 py-3 rounded-lg border focus:outline-none focus:ring-2"
-                    style={{ 
-                      backgroundColor: '#1a1a1a', 
-                      borderColor: '#333',
-                      color: '#e0e0e0'
-                    }}
-                    placeholder="Enter username"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-sm font-medium mb-2" style={{ color: '#e0e0e0' }}>
-                  Password
-                </label>
-                <div className="relative">
-                  <Lock className="absolute left-3 top-3 text-gray-400" size={20} />
-                  <input
-                    type="password"
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    onKeyPress={handleKeyPress}
-                    className="w-full pl-10 pr-4 py-3 rounded-lg border focus:outline-none focus:ring-2"
-                    style={{ 
-                      backgroundColor: '#1a1a1a', 
-                      borderColor: '#333',
-                      color: '#e0e0e0'
-                    }}
-                    placeholder="Enter password"
-                  />
-                </div>
-              </div>
-
-              {error && (
-                <div className="p-3 rounded-lg" style={{ backgroundColor: '#4a1a1a' }}>
-                  <p className="text-red-400 text-sm">{error}</p>
-                </div>
-              )}
-
-              <button
-                onClick={handleLogin}
-                className="w-full py-3 rounded-lg font-medium transition-all duration-200"
-                style={{ 
-                  backgroundColor: '#14b8a6',
-                  color: '#fff'
-                }}
-                onMouseEnter={(e) => e.target.style.backgroundColor = '#0d9488'}
-                onMouseLeave={(e) => e.target.style.backgroundColor = '#14b8a6'}
-              >
-                Login
-              </button>
-
-              <p className="text-xs text-center text-gray-500 mt-4">
-                Demo: admin / admin123
-              </p>
-            </div>
-          </div>
-        </div>
-      </div>
-    );
-  }
-
-  // Dashboard
-  return (
-    <div className="min-h-screen" style={{ backgroundColor: '#1a1a1a', color: '#e0e0e0' }}>
-      {/* Header */}
-      <header className="border-b" style={{ backgroundColor: '#242424', borderColor: '#333' }}>
-        <div className="max-w-7xl mx-auto px-4 py-4 flex justify-between items-center">
-          <h1 className="text-2xl font-bold">GYM CRM Dashboard</h1>
-          <div className="flex gap-3">
-            <button
-              onClick={() => setShowApiSetup(true)}
-              className="flex items-center gap-2 px-4 py-2 rounded-lg transition-all"
-              style={{ backgroundColor: '#333' }}
-              onMouseEnter={(e) => e.target.style.backgroundColor = '#444'}
-              onMouseLeave={(e) => e.target.style.backgroundColor = '#333'}
-            >
-              ⚙️ API Settings
-            </button>
-            <button
-              onClick={fetchClients}
-              disabled={loading}
-              className="flex items-center gap-2 px-4 py-2 rounded-lg transition-all"
-              style={{ backgroundColor: '#14b8a6' }}
-              onMouseEnter={(e) => e.target.style.backgroundColor = '#0d9488'}
-              onMouseLeave={(e) => e.target.style.backgroundColor = '#14b8a6'}
-            >
-              <RefreshCw size={18} className={loading ? 'animate-spin' : ''} />
-              Refresh
-            </button>
-            <button
-              onClick={handleLogout}
-              className="flex items-center gap-2 px-4 py-2 rounded-lg transition-all"
-              style={{ backgroundColor: '#333' }}
-              onMouseEnter={(e) => e.target.style.backgroundColor = '#444'}
-              onMouseLeave={(e) => e.target.style.backgroundColor = '#333'}
-            >
-              <LogOut size={18} />
-              Logout
-            </button>
-          </div>
-        </div>
-      </header>
-
-      {/* Main Content */}
-      <main className="max-w-7xl mx-auto px-4 py-8">
-        {error && (
-          <div className="mb-6 p-4 rounded-lg" style={{ backgroundColor: '#4a1a1a' }}>
-            <p className="text-red-400">{error}</p>
-          </div>
-        )}
-
-        {/* Stats Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
-          <div className="rounded-lg p-6 shadow-lg" style={{ backgroundColor: '#242424' }}>
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-gray-400 text-sm mb-1">Total Clients</p>
-                <p className="text-3xl font-bold">{stats.totalClients}</p>
-              </div>
-              <div className="p-3 rounded-lg" style={{ backgroundColor: '#14b8a6' }}>
-                <Users size={24} />
-              </div>
-            </div>
-          </div>
-
-          <div className="rounded-lg p-6 shadow-lg" style={{ backgroundColor: '#242424' }}>
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-gray-400 text-sm mb-1">Active Subscriptions</p>
-                <p className="text-3xl font-bold">{stats.activeSubscriptions}</p>
-              </div>
-              <div className="p-3 rounded-lg" style={{ backgroundColor: '#f59e0b' }}>
-                <TrendingUp size={24} />
-              </div>
-            </div>
-          </div>
-
-          <div className="rounded-lg p-6 shadow-lg" style={{ backgroundColor: '#242424' }}>
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-gray-400 text-sm mb-1">Balance Due</p>
-                <p className="text-3xl font-bold">₹{stats.balanceDue.toLocaleString()}</p>
-              </div>
-              <div className="p-3 rounded-lg" style={{ backgroundColor: '#ef4444' }}>
-                <DollarSign size={24} />
-              </div>
-            </div>
-          </div>
-
-          <div className="rounded-lg p-6 shadow-lg" style={{ backgroundColor: '#242424' }}>
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-gray-400 text-sm mb-1">Expiring Soon</p>
-                <p className="text-3xl font-bold text-orange-400">{stats.expiringSoon}</p>
-              </div>
-              <div className="p-3 rounded-lg" style={{ backgroundColor: '#f97316' }}>
-                <AlertCircle size={24} />
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* Expiring Soon Section */}
-        <div className="rounded-lg shadow-lg p-6" style={{ backgroundColor: '#242424' }}>
-          <div className="flex items-center gap-2 mb-6">
-            <AlertCircle className="text-orange-400" size={24} />
-            <h2 className="text-xl font-bold">Subscriptions Expiring Soon</h2>
-            <span className="ml-2 px-2 py-1 rounded text-xs" style={{ backgroundColor: '#f97316' }}>
-              Within 7 Days
-            </span>
-          </div>
-
-          {expiringClients.length === 0 ? (
-            <div className="text-center py-12 text-gray-500">
-              <AlertCircle size={48} className="mx-auto mb-4 opacity-50" />
-              <p>No subscriptions expiring soon</p>
-              {!apiUrl && (
-                <button
-                  onClick={() => setShowApiSetup(true)}
-                  className="mt-4 px-6 py-2 rounded-lg"
-                  style={{ backgroundColor: '#14b8a6' }}
-                >
-                  Setup Google Sheets
-                </button>
-              )}
-            </div>
-          ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full">
-                <thead>
-                  <tr className="border-b" style={{ borderColor: '#333' }}>
-                    <th className="text-left py-3 px-4 font-medium text-gray-400">Client Name</th>
-                    <th className="text-left py-3 px-4 font-medium text-gray-400">Mobile</th>
-                    <th className="text-left py-3 px-4 font-medium text-gray-400">Expiry Date</th>
-                    <th className="text-left py-3 px-4 font-medium text-gray-400">Days Left</th>
-                    <th className="text-left py-3 px-4 font-medium text-gray-400">Action</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {expiringClients.map((client, index) => (
-                    <tr 
-                      key={index} 
-                      className="border-b transition-colors"
-                      style={{ borderColor: '#333' }}
-                      onMouseEnter={(e) => e.currentTarget.style.backgroundColor = '#2a2a2a'}
-                      onMouseLeave={(e) => e.currentTarget.style.backgroundColor = 'transparent'}
-                    >
-                      <td className="py-4 px-4 font-medium">{client.Name}</td>
-                      <td className="py-4 px-4 text-gray-400">{client.Mobile}</td>
-                      <td className="py-4 px-4 text-gray-400">{client.SubscriptionExpiry}</td>
-                      <td className="py-4 px-4">
-                        <span 
-                          className="px-3 py-1 rounded-full text-sm font-medium"
-                          style={{ 
-                            backgroundColor: client.daysLeft <= 3 ? '#4a1a1a' : '#4a3a1a',
-                            color: client.daysLeft <= 3 ? '#ef4444' : '#f59e0b'
-                          }}
-                        >
-                          {client.daysLeft} days
-                        </span>
-                      </td>
-                      <td className="py-4 px-4">
-                        <button
-                          className="px-4 py-2 rounded-lg text-sm font-medium transition-all"
-                          style={{ backgroundColor: '#14b8a6' }}
-                          onMouseEnter={(e) => e.target.style.backgroundColor = '#0d9488'}
-                          onMouseLeave={(e) => e.target.style.backgroundColor = '#14b8a6'}
-                        >
-                          View Details
-                        </button>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
-        </div>
-
-        {/* Placeholder Client Table */}
-        <div className="rounded-lg shadow-lg p-6 mt-8" style={{ backgroundColor: '#242424' }}>
-          <h2 className="text-xl font-bold mb-6">All Clients</h2>
-          <div className="text-center py-12 text-gray-500">
-            <Users size={48} className="mx-auto mb-4 opacity-50" />
-            <p>Client management will be added in Phase 3</p>
-            <p className="text-sm mt-2">Currently showing {clients.length} clients from Google Sheets</p>
-          </div>
-        </div>
-      </main>
-    </div>
-  );
-};
-
-export default GymCRM;
+    ReactDOM.createRoot(document.getElementById('root')).render(React.createElement(GymCRM));
+  </script>
+</body>
+</html>
